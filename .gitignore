@@ -31,3 +31,4 @@
 !/.vale/
 !/.markdownlint.yaml
 !/.yamllint
+!/.commitlintrc.yaml
