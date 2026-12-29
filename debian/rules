@@ -44,9 +44,26 @@ override_dh_auto_configure:
 		'$(CURDIR)' > $(CARGO_HOME)/config.toml
 	cargo --version
 	rustc --version
+	# The wrapper's version from dpkg, not from running it: cargo-auditable
+	# refuses to be invoked directly ("should be invoked through Cargo") and
+	# exits non-zero, so asking it here would fail the build.
+	dpkg-query -W -f='cargo-auditable $${Version}\n' cargo-auditable
 
 override_dh_auto_build:
-	cargo build --release --frozen
+	# AUDITABLE, SINCE 2026-12-29. Plain "cargo build" leaves nothing in the
+	# binary that says what went into it - Rust embeds no module list the way
+	# Go does - so "trivy rootfs" over the built .deb read zero components and
+	# reported zero findings whatever was in the 300-odd crates. Measured that
+	# day: this package was the only Rust one of nine built without the
+	# wrapper, and the only one whose Dependency-Track project carried no
+	# components at all. --frozen already means --locked --offline.
+	cargo auditable build --release --frozen
+	# A build that produced no audit section would scan as nothing and pass,
+	# which is the failure this change exists to stop. Check it rather than
+	# trust the wrapper ran.
+	readelf -S target/release/fnm | grep -q '\.dep-v0' \
+	    || { echo "no .dep-v0 section: the audit data is missing, so the" >&2; \
+	         echo "vulnerability scan downstream would read nothing" >&2; exit 1; }
 	help2man --no-info --name 'fast and simple Node.js version manager' \
 		target/release/fnm > debian/fnm.1
 	$(RUN_ENV) target/release/fnm completions --shell bash > debian/fnm.bash

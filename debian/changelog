@@ -1,3 +1,22 @@
+fnm (1.39.0-1~ppa4) UNRELEASED; urgency=medium
+
+  * Build with cargo-auditable, so the package can be scanned at all.
+    Measured 2026-12-29: of nine Rust packages in this estate, this was
+    the only one built with plain "cargo build", and the only one whose
+    Dependency-Track project carried zero components. A Rust binary
+    records nothing about its own crates, so "trivy rootfs" over the
+    built .deb read an empty component list and reported zero findings --
+    which looked like a clean package and was an unscanned one. atuin
+    yields 604 components the same way and jujutsu 378.
+  * d/rules: assert the .dep-v0 section exists after the build, so a
+    wrapper that silently did not run fails here rather than passing the
+    scan by having nothing to say.
+  * The ~ppa3 entry's "trivy reports nothing" should be read in that
+    light: the source scan of the refreshed lock was clean, but the
+    binary scan was reading nothing whatever the crates held.
+
+ -- Robert August Vincent II (Bob) <pillarsdotnet@gmail.com>  Tue, 29 Dec 2026 11:45:00 -0500
+
 fnm (1.39.0-1~ppa3) UNRELEASED; urgency=medium
 
   * d/p/0002: refresh the lock again. The ~ppa2 lock still scans clean
