@@ -1,3 +1,24 @@
+fnm (1.39.0-1~ppa5) UNRELEASED; urgency=medium
+
+  * d/p/0002: refresh the lock to clear the three serde_json advisories
+    the scan found once this package became scannable at all --
+    RUSTSEC-2026-0649, -0650 and -0659, all fixed by 1.0.157. 92 crates
+    move, every one the semver-compatible resolution cargo picks on its
+    own, so no manifest requirement changes.
+  * TWO OF THE FIVE FINDINGS ARE DELIBERATELY LEFT, because no version
+    clears them: chrono (RUSTSEC-2026-0543) and number_prefix
+    (RUSTSEC-2025-0119) are "crate is unmaintained" notices against all
+    versions, not defects. Clearing either means changing a dependency in
+    upstream's manifest -- jiff or time for the first, unit-prefix for the
+    second -- which is upstream's call rather than a lock refresh.
+  * Worth recording that trivy sees none of the five. Measured 2026-12-29:
+    it parses all 336 crates in this lock, finds serde_json 1.0.154 among
+    them, and reports nothing, so the build gate was never going to raise
+    these. Dependency-Track found them through OSV.
+  * Still 1.39.0: that is upstream's current release.
+
+ -- Robert August Vincent II (Bob) <pillarsdotnet@gmail.com>  Tue, 29 Dec 2026 12:15:00 -0500
+
 fnm (1.39.0-1~ppa4) UNRELEASED; urgency=medium
 
   * Build with cargo-auditable, so the package can be scanned at all.
